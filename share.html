@@ -27,7 +27,7 @@ audio{width:100%;margin:1rem 0}
 <div id="emoji"></div>
 <h1 id="title"></h1>
 <p class="meta" id="meta"></p>
-<audio id="player" controls controlsList="nodownload" preload="metadata" style="display:none"></audio>
+<audio id="player" controls controlsList="nodownload" preload="auto" style="display:none"></audio>
 <div id="lyrics"></div>
 <p class="quiz" id="quiz" style="display:none">🧠 Think you remember it? MemorRhyme turns any topic into a song, then quizzes you on it.</p>
 <a class="cta" href="https://play.google.com/apps/testing/com.memorrhyme">Make your own song with MemorRhyme</a>
@@ -36,6 +36,7 @@ audio{width:100%;margin:1rem 0}
 <script>
 const t=new URLSearchParams(location.search).get('t')||'';
 const $=id=>document.getElementById(id);
+const u=v=>!v?'':(v.startsWith('//')?'https:'+v:v);
 function fail(){$('status').textContent='This song link is not available. It may have been unshared.';}
 if(!t||t.length<16){fail();}else{
 fetch('https://memorhyme.bubbleapps.io/api/1.1/wf/public_shared_song?token='+encodeURIComponent(t))
@@ -45,11 +46,10 @@ if(!s.found){fail();return;}
 $('status').style.display='none';
 document.title='MemorRhyme — '+(s.title||'Shared song');
 $('title').textContent=s.title||'Untitled song';
-const meta=[s.subject||s.topic,s.genre].filter(Boolean).join(' · ');
-$('meta').textContent=meta;
-if(s.cover_url){const c=$('cover');c.src=s.cover_url.startsWith('http')?s.cover_url:'https:'+s.cover_url;c.style.display='block';}
+$('meta').textContent=[s.subject||s.topic,s.genre].filter(Boolean).join(' · ');
+if(s.cover_url){const c=$('cover');c.src=u(s.cover_url);c.style.display='block';}
 else if(s.cover_emoji){$('emoji').textContent=s.cover_emoji;$('emoji').style.display='block';}
-if(s.audio_url){const p=$('player');p.src=s.audio_url.startsWith('http')?s.audio_url:'https:'+s.audio_url;p.style.display='block';}
+if(s.audio_url){const p=$('player');p.src=u(s.audio_url);p.style.display='block';}
 if(s.lyrics){$('lyrics').textContent=s.lyrics;$('lyrics').style.display='block';}
 $('quiz').style.display='block';
 }).catch(fail);
